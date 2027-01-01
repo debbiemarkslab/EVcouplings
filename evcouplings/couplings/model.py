@@ -890,13 +890,14 @@ class CouplingsModel:
             Copy of object turned into independent model
         """
         from scipy.optimize import fmin_bfgs
+        from scipy.special import logsumexp, softmax
 
         def _log_post(x, *args):
             """
             Log posterior of single-site model
             """
             (fi, lambda_h, N) = args
-            logZ = np.log(np.exp(x).sum())
+            logZ = logsumexp(x)
             return N * (logZ - (fi * x).sum()) + lambda_h * ((x ** 2).sum())
 
         def _gradient(x, *args):
@@ -904,8 +905,7 @@ class CouplingsModel:
             Gradient of single-site model
             """
             (fi, lambda_h, N) = args
-            Z = np.exp(x).sum()
-            P = np.exp(x) / Z
+            P = softmax(x)
             return N * (P - fi) + lambda_h * 2 * x
 
         h_i = np.zeros((self.L, self.num_symbols))
